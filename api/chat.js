@@ -1,8 +1,18 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 const CHAT_LANGUAGES = { en: "English", si: "Sinhala", ta: "Tamil", hi: "Hindi", zu: "isiZulu" };
+
+const EVENT_CONTEXT = `
+Live Event Status (Updated Dec 2026):
+- Event: IET RoboDash V1 — Inter-University Autonomous Line-Following Robot Competition
+- Website: https://robodash.tech/
+- Event Day: December 16, 2026 at SLTMobitel Nebula Institute of Technology (SLTMNIT), Negombo Road, Welisara, Sri Lanka
+- Registration Status: Self-registration closed after Nov 30, 2026. Teams are managed by Admins and Front-Gate Registrars on event day.
+- Prize Pool: LKR 90,000+ total cash prizes (Champion LKR 40,000, 1st Runner-Up LKR 30,000, 2nd Runner-Up LKR 20,000, plus Best Innovation Award).
+- Event-Day Check-In & Refreshments: Each team has a QR Pass inside their Team Portal (/team/dashboard) used for Front-Gate Attendance Check-In by Registrars and Refreshment Gathering verification by Admins.
+`;
 
 function isHistoryMessage(value) {
   return (
@@ -14,7 +24,18 @@ function isHistoryMessage(value) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "https://sithilmaneth.github.io");
+  const origin = req.headers.origin || "";
+  const allowed = [
+    "https://robodash.tech",
+    "https://www.robodash.tech",
+    "https://rd.beliwaththa.web.lk",
+    "https://sithilmaneth.github.io",
+  ];
+  const allowOrigin =
+    allowed.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)
+      ? origin
+      : "*";
+  res.setHeader("Access-Control-Allow-Origin", allowOrigin);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
@@ -47,9 +68,10 @@ export default async function handler(req, res) {
     );
     const systemText = [
       rulebook,
+      EVENT_CONTEXT,
       `The selected response language is ${CHAT_LANGUAGES[language]} (${language}).`,
       "If the latest user message is clearly written in another supported language, answer in that language; otherwise use the selected language.",
-      "Use only facts in the official rulebook. Preserve every number, score, limit, formula, penalty, and result exactly. Do not guess or add unsupported facts.",
+      "Be concise, helpful, and friendly. Use facts from the official rulebook and live event status. Preserve every number, score, limit, formula, penalty, and result accurately.",
       "Return a JSON object with exactly two fields: reply (the complete user-facing answer) and language (the code en, si, ta, hi, or zu matching the language used in reply).",
     ].join("\n\n");
     const contents = [

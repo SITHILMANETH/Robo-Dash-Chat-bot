@@ -4,12 +4,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 
+try { process.loadEnvFile?.(".env"); } catch {}
+try { process.loadEnvFile?.(".env.local"); } catch {}
+
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(root, "public");
 const port = Number(process.env.PORT || 3000);
-const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 const CHAT_LANGUAGES = { en: "English", si: "Sinhala", ta: "Tamil", hi: "Hindi", zu: "isiZulu" };
 const ELEVENLABS_LANGUAGES = new Set(["en", "hi", "ta"]);
+const EVENT_CONTEXT = `
+Live Event Status (Updated Dec 2026):
+- Event: IET RoboDash V1 — Inter-University Autonomous Line-Following Robot Competition
+- Website: https://robodash.tech/
+- Event Day: December 16, 2026 at SLTMobitel Nebula Institute of Technology (SLTMNIT), Negombo Road, Welisara, Sri Lanka
+- Registration Status: Self-registration closed after Nov 30, 2026. Teams are managed by Admins and Front-Gate Registrars on event day.
+- Prize Pool: LKR 90,000+ total cash prizes (Champion LKR 40,000, 1st Runner-Up LKR 30,000, 2nd Runner-Up LKR 20,000, plus Best Innovation Award).
+- Event-Day Check-In & Refreshments: Each team has a QR Pass inside their Team Portal (/team/dashboard) used for Front-Gate Attendance Check-In by Registrars and Refreshment Gathering verification by Admins.
+`;
 
 async function readJson(req) {
   let body = "";
@@ -42,9 +54,10 @@ async function chat(req, res) {
     const rulebook = await fs.readFile(path.join(root, "rulebook.txt"), "utf8");
     const systemText = [
       rulebook,
+      EVENT_CONTEXT,
       `The selected response language is ${CHAT_LANGUAGES[language]} (${language}).`,
       "If the latest user message is clearly written in another supported language, answer in that language; otherwise use the selected language.",
-      "Use only facts in the official rulebook. Preserve every number, score, limit, formula, penalty, and result exactly. Do not guess or add unsupported facts.",
+      "Be concise, helpful, and friendly. Use facts from the official rulebook and live event status. Preserve every number, score, limit, formula, penalty, and result accurately.",
       "Return a JSON object with exactly two fields: reply (the complete user-facing answer) and language (the code en, si, ta, hi, or zu matching the language used in reply).",
     ].join("\n\n");
     const validHistory = history.filter((item) =>
@@ -163,10 +176,21 @@ async function serveStatic(req, res) {
     const types = {
       ".html": "text/html; charset=utf-8",
       ".gif": "image/gif",
+      ".png": "image/png",
+      ".svg": "image/svg+xml",
+      ".webp": "image/webp",
+      ".json": "application/json; charset=utf-8",
       ".css": "text/css; charset=utf-8",
       ".js": "text/javascript; charset=utf-8",
     };
-    res.writeHead(200, { "Content-Type": types[extension] || "application/octet-stream" });
+    const headers = {
+      "Content-Type": types[extension] || "application/octet-stream",
+    };
+    if (extension === ".html") {
+      headers["Content-Security-Policy"] =
+        "frame-ancestors 'self' https://robodash.tech https://*.robodash.tech https://rd.beliwaththa.web.lk http://localhost:* http://127.0.0.1:*";
+    }
+    res.writeHead(200, headers);
     res.end(body);
   } catch {
     res.writeHead(404).end("Not found");
@@ -174,12 +198,20 @@ async function serveStatic(req, res) {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "POST" && req.url === "/api/chat") return chat(req, res);
-  if (req.method === "POST" && req.url === "/api/speech") return speech(req, res);
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") {
+    res.writeHead(204).end();
+    return;
+  }
+  const urlPath = (req.url || "/").split("?")[0];
+  if (req.method === "POST" && urlPath === "/api/chat") return chat(req, res);
+  if (req.method === "POST" && urlPath === "/api/speech") return speech(req, res);
   if (req.method === "GET") return serveStatic(req, res);
   sendJson(res, 405, { error: "Method not allowed" });
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`RoboDash is running at http://127.0.0.1:${port}`);
+server.listen(port, "0.0.0.0", () => {
+  console.log(`RoboDash Chatbot is running at http://0.0.0.0:${port}`);
 });

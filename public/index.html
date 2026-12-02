@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0b0820" />
-  <title>Dashbot — RoboDash Rules Assistant</title>
+  <meta name="theme-color" content="#050D1C" />
+  <title>Dashbot — IET RoboDash AI Assistant</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bitcount+Grid+Single:wght@100..900&family=DotGothic16&family=Noto+Sans+Devanagari:wght@100..900&family=Noto+Sans+Sinhala:wght@100..900&family=Noto+Sans+Tamil:wght@100..900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@100..900&family=Noto+Sans+Sinhala:wght@100..900&family=Noto+Sans+Tamil:wght@100..900&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
-      font-family: "DotGothic16", "Noto Sans Sinhala", "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
+      font-family: "Poppins", "Noto Sans Sinhala", "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
       font-synthesis: none;
-      --night: #0b0820;
-      --panel: #151043;
-      --panel-raised: #1e175a;
-      --panel-soft: #25228f;
-      --violet: #8f7bff;
-      --lavender: #d9d2ff;
-      --cyan: #74c4ff;
-      --pink: #ff8fe8;
-      --gold: #ffe27a;
-      --text: #f4f2ff;
-      --muted: #cdc6f5;
-      --placeholder: #aea5e0;
-      --control-border: #7566c9;
-      --focus: #7dd3fc;
-      --border: rgba(170, 160, 255, .4);
+      --night: #050d1c;
+      --panel: #08182f;
+      --panel-raised: #0c2140;
+      --panel-soft: #102a50;
+      --violet: #246bfe;
+      --lavender: #91c7ff;
+      --cyan: #91c7ff;
+      --pink: #246bfe;
+      --gold: #91c7ff;
+      --text: #f4f8ff;
+      --muted: #c5ceda;
+      --placeholder: #7e92ad;
+      --control-border: #26364d;
+      --focus: #246bfe;
+      --border: #26364d;
     }
 
     * { box-sizing: border-box; }
@@ -44,8 +45,8 @@
       overflow-y: auto;
       color: var(--text);
       background:
-        radial-gradient(ellipse at 50% -20%, rgba(77, 61, 174, .38), transparent 58%),
-        radial-gradient(circle at 8% 78%, rgba(116, 196, 255, .08), transparent 25%),
+        radial-gradient(ellipse at 50% -20%, rgba(36, 107, 254, .22), transparent 58%),
+        radial-gradient(circle at 8% 78%, rgba(145, 199, 255, .08), transparent 25%),
         var(--night);
     }
 
@@ -55,7 +56,7 @@
       outline: 2px solid var(--focus);
       outline-offset: 3px;
     }
-    .brand h1, .welcome h2 { font-family: "Bitcount Grid Single", monospace; }
+    .brand h1, .welcome h2 { font-family: "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase; }
 
     .topbar {
       position: relative;
@@ -76,12 +77,12 @@
       height: 42px;
       display: grid;
       place-items: center;
-      border: 2px solid var(--violet);
-      border-radius: 12px 4px 12px 4px;
-      background: linear-gradient(145deg, #392986, #1e175a);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #08182f;
       color: var(--cyan);
       font-size: 24px;
-      box-shadow: 0 0 24px rgba(143, 123, 255, .22);
+      box-shadow: 0 0 24px rgba(36, 107, 254, .22);
     }
     .brand-kicker {
       margin: 0 0 2px;
@@ -124,9 +125,9 @@
       border: 1px solid var(--border);
       border-radius: 18px 6px 18px 6px;
       background:
-        linear-gradient(110deg, rgba(30, 23, 90, .95), rgba(21, 16, 67, .84)),
+        linear-gradient(110deg, rgba(12, 33, 64, .95), rgba(8, 24, 47, .9)),
         var(--panel);
-      box-shadow: 0 16px 48px rgba(4, 2, 20, .2);
+      box-shadow: 0 16px 48px rgba(4, 10, 24, .35);
     }
     .welcome::after {
       position: absolute;
