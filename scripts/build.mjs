@@ -12,7 +12,7 @@ for (const dir of ["public", "api"]) {
   await fs.cp(path.join(root, dir), path.join(dist, dir), { recursive: true });
 }
 
-for (const file of ["server.mjs", "rulebook.txt", "package.json", "package-lock.json"]) {
+for (const file of ["server.mjs", "rulebook.txt", "package.json", "package-lock.json", ".env.example", "ecosystem.config.cjs"]) {
   const src = path.join(root, file);
   try {
     await fs.copyFile(src, path.join(dist, file));
