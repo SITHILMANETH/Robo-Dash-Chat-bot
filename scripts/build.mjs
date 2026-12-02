@@ -8,9 +8,11 @@ const dist = path.join(root, "dist");
 await fs.rm(dist, { recursive: true, force: true });
 await fs.mkdir(dist, { recursive: true });
 
-for (const dir of ["public", "api"]) {
-  await fs.cp(path.join(root, dir), path.join(dist, dir), { recursive: true });
-}
+// Copy static frontend files directly to dist/ root for zero-command static/cPanel/VPS upload
+await fs.cp(path.join(root, "public"), dist, { recursive: true });
+
+// Also keep backend/serverless files alongside for Vercel or Node deployments
+await fs.cp(path.join(root, "api"), path.join(dist, "api"), { recursive: true });
 
 for (const file of ["server.mjs", "rulebook.txt", "package.json", "package-lock.json", ".env.example", "ecosystem.config.cjs"]) {
   const src = path.join(root, file);
@@ -21,4 +23,4 @@ for (const file of ["server.mjs", "rulebook.txt", "package.json", "package-lock.
   }
 }
 
-console.log("Built deployment-ready dist/ for Robo-Dash-Chat-bot");
+console.log("Built static + server-ready dist/ for Robo-Dash-Chat-bot");

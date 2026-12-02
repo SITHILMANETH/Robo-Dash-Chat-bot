@@ -809,6 +809,50 @@
       }
     }
 
+    let cachedRulebook = null;
+    async function offlineRulebookReply(query) {
+      const q = query.toLowerCase();
+      if (/prize|win|cash|award|money|lkr/.test(q)) {
+        return "Prize Pool is LKR 90,000+: Grand Champion receives LKR 40,000 + Trophy, 1st Runner-Up receives LKR 30,000 + Trophy, and 2nd Runner-Up receives LKR 20,000 + Trophy, plus the Best Innovation Award.";
+      }
+      if (/date|when|venue|where|location|time|sltmnit|welisara/.test(q)) {
+        return "IET RoboDash V1 Competition Day is December 16, 2026 (08:30 AM – 06:00 PM) at SLTMobitel Nebula Institute of Technology (SLTMNIT), Negombo Road, Welisara, Sri Lanka.";
+      }
+      if (/register|registration|sign up|deadline/.test(q)) {
+        return "Team self-registration closed on November 30, 2026. On event day, new entries or updates are handled by Admins and Front-Gate Registrars.";
+      }
+      if (/qr|refreshment|food|gate|check.?in|attendance/.test(q)) {
+        return "Each registered team has a QR Pass in their Team Dashboard (/team/dashboard). Show it at the Front Gate for Registrar attendance check-in and at the Refreshment Gathering for Admin verification.";
+      }
+      if (!cachedRulebook) {
+        try {
+          const res = await fetch("./rulebook.txt");
+          if (res.ok) cachedRulebook = await res.text();
+        } catch {
+          cachedRulebook = "";
+        }
+      }
+      if (cachedRulebook) {
+        const words = q.split(/\W+/).filter((w) => w.length > 2);
+        const sections = cachedRulebook.split(/\n{2,}/).filter((s) => s.trim().length > 20);
+        let best = "";
+        let bestScore = 0;
+        for (const sec of sections) {
+          const lower = sec.toLowerCase();
+          let score = 0;
+          for (const w of words) {
+            if (lower.includes(w)) score++;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = sec.trim();
+          }
+        }
+        if (best && bestScore > 0) return best.slice(0, 650);
+      }
+      return "IET RoboDash V1 takes place on Dec 16, 2026 at SLTMNIT Welisara. Max robot footprint is 20×20 cm, max 24V DC, 3-second start delay, 6 checkpoints (60 pts) + 10 finish + 20 time bonus + 10 judge score (100 pts total), max 6 resets.";
+    }
+
     async function sendMessage(message = input.value) {
       const text = message.trim();
       if (!text) return;
@@ -826,6 +870,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text, history, language: requestLanguage })
         });
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error("STATIC_MODE");
+        }
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Request failed");
         if (typeof data.reply !== "string" || !data.reply.trim()) {
@@ -838,11 +886,13 @@
         history.push({ role: "model", parts: [{ text: data.reply }] });
         await speak(data.reply, replyLanguage);
       } catch (error) {
-        waiting.textContent = /language service|fetch/i.test(error.message)
-          ? t("networkError", requestLanguage)
-          : t("chatError", requestLanguage);
+        const fallbackReply = await offlineRulebookReply(text);
+        waiting.textContent = fallbackReply;
+        waiting.lang = "en";
+        history.push({ role: "user", parts: [{ text }] });
+        history.push({ role: "model", parts: [{ text: fallbackReply }] });
         talking.hidden = true;
-        console.error(error);
+        console.warn("Chat API unavailable, used rulebook fallback:", error);
       }
     }
 
